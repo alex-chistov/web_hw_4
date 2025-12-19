@@ -46,11 +46,17 @@ export default function LoginPage() {
         throw new Error(data.error || "Ошибка при выполнении запроса");
       }
 
-      // Сохраняем ID пользователя и роль
+      // Сохраняем ID пользователя, роль и имя
       if (data.user?.id) {
         localStorage.setItem("userId", data.user.id);
         if (data.user.role) {
           localStorage.setItem("userRole", data.user.role);
+        }
+        if (data.user.name) {
+          localStorage.setItem("userName", data.user.name);
+        }
+        if (data.user.email) {
+          localStorage.setItem("userEmail", data.user.email);
         }
         toast({
           title: "Успешно!",

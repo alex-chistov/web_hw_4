@@ -2,6 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Принудительно используем 24-часовой формат для input type="time" */
+input[type="time"] {
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+
+/* Скрываем am/pm индикаторы если они появляются */
+input[type="time"]::-webkit-datetime-edit-ampm-field {
+  display: none !important;
+}
+
+input[type="time"]::-moz-datetime-edit-ampm-field {
+  display: none !important;
+}
+
+input[type="time"]::-ms-clear {
+  display: none;
+}
+
+/* Улучшаем отображение времени */
+input[type="time"]::-webkit-datetime-edit-hour-field,
+input[type="time"]::-webkit-datetime-edit-minute-field {
+  padding: 0;
+}
+
+input[type="time"]::-webkit-datetime-edit-text {
+  padding: 0 2px;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -57,4 +86,3 @@
     @apply bg-background text-foreground;
   }
 }
-

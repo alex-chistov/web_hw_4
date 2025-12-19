@@ -14,6 +14,8 @@ import { RoomForm } from "@/components/admin/RoomForm";
 import { useToast } from "@/components/ui/use-toast";
 import { Plus, Edit, Trash2, Building2, Users, Calendar } from "lucide-react";
 import Link from "next/link";
+import { format } from "date-fns";
+import { ru } from "date-fns/locale";
 import {
   Select,
   SelectContent,
@@ -229,6 +231,8 @@ export default function BackofficePage() {
                 onClick={() => {
                   localStorage.removeItem("userId");
                   localStorage.removeItem("userRole");
+                  localStorage.removeItem("userName");
+                  localStorage.removeItem("userEmail");
                   router.push("/login");
                 }}
               >
@@ -372,11 +376,17 @@ export default function BackofficePage() {
                         <div className="space-y-2 mb-4 text-sm">
                           <p>
                             📅{" "}
-                            {new Date(booking.startTime).toLocaleString(
-                              "ru-RU"
+                            {format(
+                              new Date(booking.startTime),
+                              "dd.MM.yyyy HH:mm",
+                              { locale: ru }
                             )}{" "}
                             -{" "}
-                            {new Date(booking.endTime).toLocaleString("ru-RU")}
+                            {format(
+                              new Date(booking.endTime),
+                              "dd.MM.yyyy HH:mm",
+                              { locale: ru }
+                            )}
                           </p>
                           {booking.purpose && <p>📝 {booking.purpose}</p>}
                         </div>
@@ -427,9 +437,9 @@ export default function BackofficePage() {
                             </p>
                             <p className="text-muted-foreground">
                               Зарегистрирован:{" "}
-                              {new Date(user.createdAt).toLocaleDateString(
-                                "ru-RU"
-                              )}
+                              {format(new Date(user.createdAt), "dd.MM.yyyy", {
+                                locale: ru,
+                              })}
                             </p>
                           </div>
                         </div>

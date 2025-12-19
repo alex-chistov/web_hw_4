@@ -1,7 +1,7 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { Button } from '@/components/ui/button'
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -9,26 +9,28 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { useToast } from '@/components/ui/use-toast'
-import { format } from 'date-fns'
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/components/ui/use-toast";
+import { format } from "date-fns";
+import { ru } from "date-fns/locale";
+import { TimePicker } from "@/components/ui/time-picker";
 
 interface Coworking {
-  id: string
-  name: string
-  description?: string
-  capacity: number
-  location?: string
+  id: string;
+  name: string;
+  description?: string;
+  capacity: number;
+  location?: string;
 }
 
 interface BookingDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  coworking: Coworking | null
-  userId: string
-  onBookingCreated: () => void
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  coworking: Coworking | null;
+  userId: string;
+  onBookingCreated: () => void;
 }
 
 export function BookingDialog({
@@ -38,50 +40,50 @@ export function BookingDialog({
   userId,
   onBookingCreated,
 }: BookingDialogProps) {
-  const [date, setDate] = useState('')
-  const [startTime, setStartTime] = useState('')
-  const [endTime, setEndTime] = useState('')
-  const [purpose, setPurpose] = useState('')
-  const [loading, setLoading] = useState(false)
-  const { toast } = useToast()
+  const [date, setDate] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [purpose, setPurpose] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (open) {
-      const now = new Date()
-      const tomorrow = new Date(now)
-      tomorrow.setDate(tomorrow.getDate() + 1)
-      
+      const now = new Date();
+      const tomorrow = new Date(now);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+
       // Устанавливаем завтрашний день как дату по умолчанию
-      setDate(format(tomorrow, 'yyyy-MM-dd'))
-      setStartTime('09:00')
-      setEndTime('10:00')
-      setPurpose('')
+      setDate(format(tomorrow, "yyyy-MM-dd"));
+      setStartTime("09:00");
+      setEndTime("10:00");
+      setPurpose("");
     }
-  }, [open])
+  }, [open]);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!coworking) return
+    e.preventDefault();
+    if (!coworking) return;
 
-    setLoading(true)
+    setLoading(true);
     try {
-      const startDateTime = new Date(`${date}T${startTime}`)
-      const endDateTime = new Date(`${date}T${endTime}`)
+      const startDateTime = new Date(`${date}T${startTime}`);
+      const endDateTime = new Date(`${date}T${endTime}`);
 
       // Проверка, что время окончания позже времени начала
       if (endDateTime <= startDateTime) {
-        throw new Error('Время окончания должно быть позже времени начала')
+        throw new Error("Время окончания должно быть позже времени начала");
       }
 
       // Проверка, что дата не в прошлом
-      const now = new Date()
+      const now = new Date();
       if (startDateTime < now) {
-        throw new Error('Нельзя бронировать время в прошлом')
+        throw new Error("Нельзя бронировать время в прошлом");
       }
 
-      const response = await fetch('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userId,
           roomId: coworking.id,
@@ -89,31 +91,31 @@ export function BookingDialog({
           endTime: endDateTime.toISOString(),
           purpose,
         }),
-      })
+      });
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Ошибка при создании бронирования')
+        throw new Error(data.error || "Ошибка при создании бронирования");
       }
 
       toast({
-        title: 'Успешно!',
-        description: 'Бронирование создано и ожидает подтверждения',
-      })
+        title: "Успешно!",
+        description: "Бронирование создано и ожидает подтверждения",
+      });
 
-      onBookingCreated()
-      onOpenChange(false)
+      onBookingCreated();
+      onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: 'Ошибка',
+        title: "Ошибка",
         description: error.message,
-        variant: 'destructive',
-      })
+        variant: "destructive",
+      });
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -133,34 +135,34 @@ export function BookingDialog({
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                min={format(new Date(), 'yyyy-MM-dd')}
+                min={format(new Date(), "yyyy-MM-dd")}
                 required
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label htmlFor="start-time">Время начала</Label>
-                <Input
+                <TimePicker
                   id="start-time"
-                  type="time"
                   value={startTime}
-                  onChange={(e) => setStartTime(e.target.value)}
+                  onChange={(value) => setStartTime(value)}
                   required
                 />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="end-time">Время окончания</Label>
-                <Input
+                <TimePicker
                   id="end-time"
-                  type="time"
                   value={endTime}
-                  onChange={(e) => setEndTime(e.target.value)}
+                  onChange={(value) => setEndTime(value)}
                   required
                 />
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="purpose">Цель использования (необязательно)</Label>
+              <Label htmlFor="purpose">
+                Цель использования (необязательно)
+              </Label>
               <Input
                 id="purpose"
                 value={purpose}
@@ -179,11 +181,11 @@ export function BookingDialog({
               Отмена
             </Button>
             <Button type="submit" disabled={loading}>
-              {loading ? 'Создание...' : 'Забронировать'}
+              {loading ? "Создание..." : "Забронировать"}
             </Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

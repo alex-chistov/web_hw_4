@@ -31,6 +31,7 @@ export default function WebViewPage() {
   const [bookingDialogOpen, setBookingDialogOpen] = useState(false);
   const [userId, setUserId] = useState("");
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [userName, setUserName] = useState<string | null>(null);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -47,6 +48,7 @@ export default function WebViewPage() {
 
     setUserId(storedUserId);
     setUserRole(storedUserRole);
+    setUserName(localStorage.getItem("userName"));
     fetchCoworking();
   }, []);
 
@@ -116,6 +118,8 @@ export default function WebViewPage() {
   const handleLogout = () => {
     localStorage.removeItem("userId");
     localStorage.removeItem("userRole");
+    localStorage.removeItem("userName");
+    localStorage.removeItem("userEmail");
     router.push("/login");
   };
 
@@ -153,6 +157,11 @@ export default function WebViewPage() {
             <h1 className="text-4xl font-bold text-gray-900 mb-2">
               Бронирование коворкинга ВШЭ
             </h1>
+            {userName && (
+              <p className="text-lg text-gray-700 mb-1">
+                Добро пожаловать, {userName}!
+              </p>
+            )}
             <p className="text-lg text-gray-600">
               Выберите дату и время для бронирования
             </p>

@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { format } from "date-fns";
+import { ru } from "date-fns/locale";
 import { Calendar, Clock, Building2, X, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -33,12 +34,14 @@ export default function MyBookingsPage() {
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState("");
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [userName, setUserName] = useState<string | null>(null);
   const { toast } = useToast();
   const router = useRouter();
 
   useEffect(() => {
     const storedUserId = localStorage.getItem("userId");
     const storedUserRole = localStorage.getItem("userRole");
+    const storedUserName = localStorage.getItem("userName");
     if (!storedUserId) {
       // Перенаправляем на страницу входа, если пользователь не авторизован
       window.location.href = "/login";
@@ -46,6 +49,7 @@ export default function MyBookingsPage() {
     }
     setUserId(storedUserId);
     setUserRole(storedUserRole);
+    setUserName(storedUserName);
     fetchBookings(storedUserId);
   }, []);
 
@@ -139,6 +143,9 @@ export default function MyBookingsPage() {
             <h1 className="text-4xl font-bold text-gray-900 mb-2">
               Мои бронирования
             </h1>
+            {userName && (
+              <p className="text-lg text-gray-700 mb-1">{userName}</p>
+            )}
             <p className="text-lg text-gray-600">
               Управление вашими бронированиями
             </p>
@@ -193,12 +200,17 @@ export default function MyBookingsPage() {
                 <div className="space-y-2 mb-4">
                   <div className="flex items-center gap-2 text-sm">
                     <Calendar className="h-4 w-4 text-muted-foreground" />
-                    {format(new Date(booking.startTime), "d MMMM yyyy")}
+                    {format(new Date(booking.startTime), "dd.MM.yyyy", {
+                      locale: ru,
+                    })}
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     <Clock className="h-4 w-4 text-muted-foreground" />
-                    {format(new Date(booking.startTime), "HH:mm")} -{" "}
-                    {format(new Date(booking.endTime), "HH:mm")}
+                    {format(new Date(booking.startTime), "HH:mm", {
+                      locale: ru,
+                    })}{" "}
+                    -{" "}
+                    {format(new Date(booking.endTime), "HH:mm", { locale: ru })}
                   </div>
                   {booking.purpose && (
                     <p className="text-sm text-muted-foreground mt-2">
